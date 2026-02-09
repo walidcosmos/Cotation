@@ -1,0 +1,986 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculateur de Modification de Vol - VoxData</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f5f5f5;
+        }
+
+        /* Header and Navigation */
+        .header {
+            background-color: #0066cc;
+            color: white;
+            padding: 20px 0;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+
+        .header h1 {
+            text-align: center;
+            margin-bottom: 15px;
+            font-size: 24px;
+        }
+
+        .nav-menu {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            padding: 0 20px;
+        }
+
+        .nav-btn {
+            background-color: white;
+            color: #0066cc;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .nav-btn:hover {
+            background-color: #f0f0f0;
+            transform: translateY(-2px);
+        }
+
+        .nav-btn.active {
+            background-color: #004a99;
+            color: white;
+        }
+
+        /* Container */
+        .container {
+            max-width: 1000px;
+            margin: 20px auto;
+            padding: 30px;
+            background-color: white;
+            border-radius: 5px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        /* Pages */
+        .page {
+            display: none;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        /* Section styles */
+        .section {
+            margin-bottom: 25px;
+            padding: 15px;
+            background-color: #f9f9f9;
+            border-left: 4px solid #0066cc;
+        }
+
+        .section h2 {
+            margin-top: 0;
+            color: #0066cc;
+            font-size: 16px;
+            margin-bottom: 15px;
+        }
+
+        .input-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: inline-block;
+            width: 280px;
+            font-weight: normal;
+        }
+
+        input, select {
+            width: 150px;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 3px;
+            font-size: 14px;
+        }
+
+        input.small {
+            width: 80px;
+        }
+
+        input[type="checkbox"] {
+            width: auto;
+            margin-right: 8px;
+        }
+
+        /* Buttons */
+        button {
+            padding: 12px 25px;
+            background-color: #0066cc;
+            color: white;
+            border: none;
+            border-radius: 3px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        button:hover {
+            background-color: #0052a3;
+        }
+
+        .full-width-btn {
+            width: 100%;
+            padding: 15px;
+            margin-top: 10px;
+        }
+
+        .clear-btn {
+            background-color: #666;
+            margin-top: 5px;
+        }
+
+        .clear-btn:hover {
+            background-color: #555;
+        }
+
+        .generate-btn {
+            background-color: #28a745;
+        }
+
+        .generate-btn:hover {
+            background-color: #218838;
+        }
+
+        /* Results */
+        #result {
+            margin-top: 20px;
+            padding: 20px;
+            background-color: #f0f8ff;
+            border: 2px solid #0066cc;
+            border-radius: 5px;
+            white-space: pre-wrap;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            display: none;
+            max-height: 600px;
+            overflow-y: auto;
+        }
+
+        /* Passenger card */
+        .passenger-card {
+            background-color: white;
+            padding: 20px;
+            margin-bottom: 15px;
+            border: 2px solid #0066cc;
+            border-radius: 5px;
+            position: relative;
+        }
+
+        .passenger-header {
+            font-weight: bold;
+            color: #0066cc;
+            margin-bottom: 15px;
+            font-size: 15px;
+        }
+
+        #passengersContainer {
+            margin-top: 15px;
+        }
+
+        .info-text {
+            color: #666;
+            font-size: 13px;
+            margin-top: 5px;
+            font-style: italic;
+        }
+
+        .segment-section {
+            background-color: #f0f8ff;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 15px;
+            border: 1px solid #0066cc;
+        }
+
+        .segment-title {
+            font-weight: bold;
+            color: #0066cc;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+
+        .flight-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .setup-section {
+            background-color: #e7f3ff;
+            padding: 20px;
+            border-radius: 5px;
+            margin-bottom: 25px;
+            border: 2px solid #0066cc;
+        }
+
+        .checkbox-label {
+            display: flex;
+            align-items: center;
+            font-size: 15px;
+            margin-top: 15px;
+            cursor: pointer;
+        }
+
+        .checkbox-label input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            margin-right: 10px;
+            cursor: pointer;
+        }
+
+        /* Procedure page */
+        .procedure-content {
+            line-height: 1.8;
+        }
+
+        .procedure-content h3 {
+            color: #0066cc;
+            margin-top: 25px;
+            margin-bottom: 10px;
+        }
+
+        .procedure-content h4 {
+            color: #333;
+            margin-top: 15px;
+            margin-bottom: 8px;
+        }
+
+        .procedure-content ul, .procedure-content ol {
+            margin-left: 25px;
+            margin-bottom: 15px;
+        }
+
+        .procedure-content li {
+            margin-bottom: 8px;
+        }
+
+        .procedure-content .note {
+            background-color: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 12px;
+            margin: 15px 0;
+        }
+
+        .procedure-content .important {
+            background-color: #f8d7da;
+            border-left: 4px solid #dc3545;
+            padding: 12px;
+            margin: 15px 0;
+        }
+
+        .procedure-content .success {
+            background-color: #d4edda;
+            border-left: 4px solid #28a745;
+            padding: 12px;
+            margin: 15px 0;
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 2px solid #0066cc;
+            color: #666;
+            font-size: 14px;
+        }
+
+        .footer strong {
+            color: #0066cc;
+        }
+
+        @media (max-width: 768px) {
+            .flight-grid {
+                grid-template-columns: 1fr;
+            }
+
+            label {
+                width: 200px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <div class="header">
+        <h1>CALCULATEUR DE MODIFICATION DE VOL - VOXDATA</h1>
+        <div class="nav-menu">
+            <button class="nav-btn active" onclick="showPage('calculator')">Calculateur</button>
+            <button class="nav-btn" onclick="showPage('procedure')">Procédure</button>
+        </div>
+    </div>
+
+    <div class="container">
+        
+        <!-- CALCULATOR PAGE -->
+        <div id="calculatorPage" class="page active">
+            
+            <!-- SETUP SECTION -->
+            <div class="setup-section">
+                <h2 style="color: #0066cc; margin-bottom: 20px;">⚙️ CONFIGURATION DU DOSSIER</h2>
+                
+                <div class="input-group">
+                    <label for="numPassengers">Nombre de passagers:</label>
+                    <input type="number" id="numPassengers" class="small" min="1" max="20" value="1">
+                </div>
+
+                <div class="input-group">
+                    <label for="changeFee">Frais de modification par passager:</label>
+                    <input type="number" id="changeFee" step="0.01" value="0" placeholder="0.00">
+                </div>
+
+                <label class="checkbox-label">
+                    <input type="checkbox" id="sameFares" onchange="toggleSameFares()">
+                    <span>Tous les passagers ont les mêmes tarifs</span>
+                </label>
+                <p class="info-text" style="margin-left: 30px;">Si coché, les montants du premier passager seront appliqués à tous</p>
+
+                <button class="full-width-btn generate-btn" onclick="generatePassengers()" style="margin-top: 20px;">
+                    GÉNÉRER LES PASSAGERS
+                </button>
+            </div>
+
+            <!-- PASSENGERS SECTION -->
+            <div id="passengersSection" style="display: none;">
+                <div class="section">
+                    <h2>PASSAGERS</h2>
+                    <div id="passengersContainer"></div>
+                </div>
+
+                <button class="full-width-btn" onclick="calculate()">CALCULER TOUS LES PASSAGERS</button>
+                <button class="full-width-btn clear-btn" onclick="resetForm()">RECOMMENCER</button>
+
+                <div id="result"></div>
+            </div>
+
+            <div class="footer">
+                <strong>© 2026 VoxData - Tous droits réservés</strong>
+            </div>
+        </div>
+
+        <!-- PROCEDURE PAGE -->
+        <div id="procedurePage" class="page">
+            <div class="procedure-content">
+                <h2 style="text-align: center; color: #0066cc; margin-bottom: 30px;">PROCÉDURE D'UTILISATION</h2>
+
+                <h3>📋 VUE D'ENSEMBLE</h3>
+                <p>Cet outil vous permet de calculer rapidement et précisément les montants à charger aux clients pour les modifications de réservation.</p>
+
+                <h3>🧮 UTILISATION DU CALCULATEUR</h3>
+                
+                <h4>Étape 1: Configuration du Dossier</h4>
+                <ol>
+                    <li><strong>Nombre de passagers:</strong> Entrez le nombre total de passagers dans le dossier (1-20)</li>
+                    <li><strong>Frais de modification:</strong> Entrez les frais par passager selon la politique:
+                        <ul>
+                            <li><strong>TTS:</strong> Termes et conditions VoxData</li>
+                            <li><strong>Datalex:</strong> Conditions des Éco tarifs</li>
+                            <li><strong>Sirev:</strong> Selon conditions applicables</li>
+                        </ul>
+                    </li>
+                    <li><strong>Tarifs identiques:</strong> Cochez cette case si tous les passagers ont exactement les mêmes montants (même vol, même classe, même promotion)</li>
+                    <li>Cliquez sur <strong>"GÉNÉRER LES PASSAGERS"</strong></li>
+                </ol>
+
+                <div class="note">
+                    <strong>💡 ASTUCE - TARIFS IDENTIQUES:</strong><br>
+                    Si vous cochez "Tous les passagers ont les mêmes tarifs", vous ne remplirez les informations qu'une seule fois pour le Passager #1. Le calcul sera automatiquement appliqué à tous les autres passagers. Idéal pour les familles ou groupes avec le même tarif!
+                </div>
+
+                <h4>Étape 2: Remplir les Informations</h4>
+                
+                <p><strong>Pour chaque segment (ALLER et RETOUR):</strong></p>
+                
+                <p style="margin-left: 20px;"><strong>Réservation Originale:</strong></p>
+                <ul>
+                    <li><strong>Prix de base:</strong> Montant de base du segment (avant taxes)</li>
+                    <li><strong>Taxes:</strong> Montant des taxes pour ce segment</li>
+                    <li><strong>PROM:</strong> Si le segment a une promotion (SSR PROM en négatif), entrez le montant en négatif (ex: -40.50). Sinon, laissez à 0</li>
+                </ul>
+
+                <p style="margin-left: 20px;"><strong>Nouvelle Cotation:</strong></p>
+                <ul>
+                    <li><strong>Prix de base:</strong> Nouveau montant de base pour ce segment</li>
+                    <li><strong>Taxes:</strong> Nouveau montant des taxes pour ce segment</li>
+                </ul>
+
+                <div class="important">
+                    <strong>⚠️ IMPORTANT - ALLER ET RETOUR:</strong><br>
+                    L'outil calcule séparément l'aller et le retour, puis fait le total. Ceci vous permet de gérer les cas où:
+                    <ul style="margin-top: 10px;">
+                        <li>Le vol aller est déjà utilisé (seul le retour change)</li>
+                        <li>Seul l'aller change</li>
+                        <li>Les deux segments changent</li>
+                        <li>Un segment a une promotion mais pas l'autre</li>
+                    </ul>
+                    Si un segment ne change pas ou est déjà utilisé, mettez les mêmes montants dans "Originale" et "Nouvelle Cotation" pour ce segment.
+                </div>
+
+                <h4>Étape 3: Calculer</h4>
+                <ul>
+                    <li>Cliquez sur <strong>"CALCULER TOUS LES PASSAGERS"</strong></li>
+                    <li>Le résultat détaillé affichera:
+                        <ul>
+                            <li>Calcul pour l'ALLER de chaque passager</li>
+                            <li>Calcul pour le RETOUR de chaque passager</li>
+                            <li>Total par passager (Aller + Retour + Frais)</li>
+                            <li><strong>MONTANT TOTAL À CHARGER</strong> (tous les passagers combinés)</li>
+                        </ul>
+                    </li>
+                </ul>
+
+                <div class="important">
+                    <strong>⚠️ RÈGLES DE CALCUL:</strong>
+                    <ul style="margin-top: 10px;">
+                        <li><strong>Prix de base plus cher:</strong> CHARGER la différence</li>
+                        <li><strong>Prix de base moins cher:</strong> AUCUN remboursement ou crédit</li>
+                        <li><strong>Taxes plus chères:</strong> CHARGER la différence</li>
+                        <li><strong>Taxes moins chères:</strong> REMBOURSER en tout temps</li>
+                    </ul>
+                </div>
+
+                <h3>💡 EXEMPLES D'UTILISATION</h3>
+
+                <h4>Exemple 1: Famille de 4 avec les mêmes tarifs</h4>
+                <div class="success">
+                    <strong>Configuration:</strong><br>
+                    - Nombre de passagers: 4<br>
+                    - Frais de modification: 75$ par personne<br>
+                    - ✓ Tous les passagers ont les mêmes tarifs<br><br>
+                    
+                    <strong>Remplir uniquement pour Passager #1:</strong><br>
+                    ALLER: Base 250$ → 300$ | Taxes 75$ → 70$<br>
+                    RETOUR: Base 250$ → 300$ | Taxes 75$ → 80$<br><br>
+                    
+                    <strong>Résultat:</strong><br>
+                    - Calcul identique pour les 4 passagers<br>
+                    - Total par passager: 175$<br>
+                    - <strong>TOTAL DOSSIER: 700$</strong> (175$ × 4)
+                </div>
+
+                <h4>Exemple 2: Aller Déjà Utilisé - Modification du Retour Seulement</h4>
+                <div class="success">
+                    <strong>Configuration:</strong><br>
+                    - Nombre de passagers: 2<br>
+                    - Frais de modification: 75$<br>
+                    - Les 2 passagers ont des tarifs différents (adulte + enfant)<br><br>
+                    
+                    <strong>Passager #1 (Adulte):</strong><br>
+                    ALLER (déjà utilisé): Base 250$ → 250$ | Taxes 75$ → 75$ (aucun changement)<br>
+                    RETOUR (modifié): Base 250$ → 350$ | Taxes 75$ → 70$<br>
+                    Total: 170$<br><br>
+                    
+                    <strong>Passager #2 (Enfant):</strong><br>
+                    ALLER (déjà utilisé): Base 200$ → 200$ | Taxes 75$ → 75$<br>
+                    RETOUR (modifié): Base 200$ → 300$ | Taxes 75$ → 70$<br>
+                    Total: 170$<br><br>
+                    
+                    <strong>TOTAL DOSSIER: 340$</strong>
+                </div>
+
+                <h4>Exemple 3: Avec Promotion (PROM)</h4>
+                <div class="success">
+                    <strong>Configuration:</strong><br>
+                    - Nombre de passagers: 1<br>
+                    - Frais de modification: 100$<br>
+                    - Promotion de -81$ sur l'ALLER seulement<br><br>
+                    
+                    <strong>ALLER (avec promotion):</strong><br>
+                    Original: Base 324$ + PROM -81$ + Taxes 130.25$<br>
+                    Base réel payé: 243$ (324 - 81)<br>
+                    Nouveau: Base 400$ + Taxes 125$<br>
+                    Différence base: +157$ (à charger)<br>
+                    Différence taxes: -5.25$ (à rembourser)<br>
+                    Sous-total ALLER: 151.75$<br><br>
+                    
+                    <strong>RETOUR (sans promotion):</strong><br>
+                    Original: Base 250$ + Taxes 130.25$<br>
+                    Nouveau: Base 300$ + Taxes 125$<br>
+                    Différence base: +50$ (à charger)<br>
+                    Différence taxes: -5.25$ (à rembourser)<br>
+                    Sous-total RETOUR: 44.75$<br><br>
+                    
+                    <strong>TOTAL: 296.50$</strong> (151.75$ + 44.75$ + 100$)
+                </div>
+
+                <h3>📞 CAS PARTICULIERS</h3>
+                
+                <h4>Dossier avec plusieurs enfants/adultes à tarifs différents</h4>
+                <p>Ne cochez PAS "Tous les passagers ont les mêmes tarifs". Remplissez les informations individuellement pour chaque passager.</p>
+
+                <h4>Groupe avec certains passagers identiques</h4>
+                <p>Par exemple, 2 adultes au même tarif + 2 enfants au même tarif. Vous devrez traiter cela comme 4 passagers différents et remplir les informations pour chacun.</p>
+
+                <h4>Un seul segment change</h4>
+                <p>Pour le segment qui ne change pas, entrez les mêmes montants dans "Original" et "Nouveau". La différence sera de 0$ pour ce segment.</p>
+
+                <h3>❓ QUESTIONS FRÉQUENTES</h3>
+                
+                <h4>Que faire si le prix de base de la nouvelle cotation est moins cher?</h4>
+                <p>Selon la procédure VoxData, <strong>aucun remboursement ou crédit</strong> n'est applicable sur la différence de prix de base. Seules les taxes peuvent être remboursées si elles sont moins chères.</p>
+
+                <h4>Puis-je modifier le nombre de passagers après avoir généré?</h4>
+                <p>Oui, cliquez sur "RECOMMENCER" pour revenir à la configuration initiale et changer le nombre de passagers.</p>
+
+                <h4>Comment savoir si je dois cocher "Tous les passagers ont les mêmes tarifs"?</h4>
+                <p>Cochez cette option UNIQUEMENT si TOUS les passagers ont:
+                    <ul>
+                        <li>Le même prix de base (aller et retour)</li>
+                        <li>Les mêmes taxes</li>
+                        <li>Les mêmes promotions (ou aucune promotion)</li>
+                        <li>Les mêmes nouvelles cotations</li>
+                    </ul>
+                    Si ne serait-ce qu'un passager a un tarif différent (par exemple un enfant), ne cochez PAS cette option.
+                </p>
+
+                <div class="note">
+                    <strong>📌 Important:</strong> Cet outil est un assistant de calcul. Référez-vous toujours aux procédures officielles Radixx et aux politiques tarifaires VoxData pour les cas complexes ou exceptionnels.
+                </div>
+
+            </div>
+
+            <div class="footer">
+                <strong>© 2026 VoxData - Tous droits réservés</strong>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        let sameFaresEnabled = false;
+
+        // Page Navigation
+        function showPage(pageName) {
+            document.querySelectorAll('.page').forEach(page => {
+                page.classList.remove('active');
+            });
+
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+
+            if (pageName === 'calculator') {
+                document.getElementById('calculatorPage').classList.add('active');
+                document.querySelectorAll('.nav-btn')[0].classList.add('active');
+            } else if (pageName === 'procedure') {
+                document.getElementById('procedurePage').classList.add('active');
+                document.querySelectorAll('.nav-btn')[1].classList.add('active');
+            }
+
+            window.scrollTo(0, 0);
+        }
+
+        function toggleSameFares() {
+            sameFaresEnabled = document.getElementById('sameFares').checked;
+        }
+
+        function generatePassengers() {
+            const numPassengers = parseInt(document.getElementById('numPassengers').value);
+            
+            if (!numPassengers || numPassengers < 1 || numPassengers > 20) {
+                alert('Veuillez entrer un nombre de passagers valide (1-20)');
+                return;
+            }
+
+            const container = document.getElementById('passengersContainer');
+            container.innerHTML = '';
+
+            for (let i = 1; i <= numPassengers; i++) {
+                createPassengerCard(i, container);
+            }
+
+            document.getElementById('passengersSection').style.display = 'block';
+            document.getElementById('passengersSection').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function createPassengerCard(id, container) {
+            const passengerDiv = document.createElement('div');
+            passengerDiv.className = 'passenger-card';
+            passengerDiv.id = `passenger-${id}`;
+            
+            // If sameFares is enabled and this is not the first passenger, hide the card
+            const hideInputs = sameFaresEnabled && id > 1;
+            
+            passengerDiv.innerHTML = `
+                <div class="passenger-header">
+                    PASSAGER #${id}${hideInputs ? ' <span style="color: #28a745;">(Mêmes tarifs que Passager #1)</span>' : ''}
+                </div>
+                
+                ${hideInputs ? '<p class="info-text">Les montants du Passager #1 seront appliqués automatiquement</p>' : `
+                <!-- ALLER SECTION -->
+                <div class="segment-section">
+                    <div class="segment-title">✈️ VOL ALLER</div>
+                    
+                    <div class="flight-grid">
+                        <div>
+                            <strong>Réservation Originale:</strong>
+                            <div class="input-group">
+                                <label>Prix de base:</label>
+                                <input type="number" id="p${id}_aller_origBase" step="0.01" placeholder="0.00">
+                            </div>
+                            <div class="input-group">
+                                <label>Taxes:</label>
+                                <input type="number" id="p${id}_aller_origTaxes" step="0.01" placeholder="0.00">
+                            </div>
+                            <div class="input-group">
+                                <label>PROM (si applicable):</label>
+                                <input type="number" id="p${id}_aller_prom" step="0.01" value="0" placeholder="-40.50">
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <strong>Nouvelle Cotation:</strong>
+                            <div class="input-group">
+                                <label>Prix de base:</label>
+                                <input type="number" id="p${id}_aller_newBase" step="0.01" placeholder="0.00">
+                            </div>
+                            <div class="input-group">
+                                <label>Taxes:</label>
+                                <input type="number" id="p${id}_aller_newTaxes" step="0.01" placeholder="0.00">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- RETOUR SECTION -->
+                <div class="segment-section">
+                    <div class="segment-title">✈️ VOL RETOUR</div>
+                    
+                    <div class="flight-grid">
+                        <div>
+                            <strong>Réservation Originale:</strong>
+                            <div class="input-group">
+                                <label>Prix de base:</label>
+                                <input type="number" id="p${id}_retour_origBase" step="0.01" placeholder="0.00">
+                            </div>
+                            <div class="input-group">
+                                <label>Taxes:</label>
+                                <input type="number" id="p${id}_retour_origTaxes" step="0.01" placeholder="0.00">
+                            </div>
+                            <div class="input-group">
+                                <label>PROM (si applicable):</label>
+                                <input type="number" id="p${id}_retour_prom" step="0.01" value="0" placeholder="-40.50">
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <strong>Nouvelle Cotation:</strong>
+                            <div class="input-group">
+                                <label>Prix de base:</label>
+                                <input type="number" id="p${id}_retour_newBase" step="0.01" placeholder="0.00">
+                            </div>
+                            <div class="input-group">
+                                <label>Taxes:</label>
+                                <input type="number" id="p${id}_retour_newTaxes" step="0.01" placeholder="0.00">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                `}
+            `;
+            
+            container.appendChild(passengerDiv);
+        }
+
+        function formatMoney(value) {
+            return parseFloat(value).toFixed(2);
+        }
+
+        function getValueOrDefault(id, defaultValue = 0) {
+            const element = document.getElementById(id);
+            if (!element) return defaultValue;
+            const value = parseFloat(element.value);
+            return isNaN(value) ? defaultValue : value;
+        }
+
+        function calculateSegment(passengerId, segment) {
+            let origBase, origTaxes, prom, newBase, newTaxes;
+
+            // If sameFares is enabled and not passenger 1, use passenger 1's values
+            if (sameFaresEnabled && passengerId > 1) {
+                origBase = getValueOrDefault(`p1_${segment}_origBase`);
+                origTaxes = getValueOrDefault(`p1_${segment}_origTaxes`);
+                prom = getValueOrDefault(`p1_${segment}_prom`);
+                newBase = getValueOrDefault(`p1_${segment}_newBase`);
+                newTaxes = getValueOrDefault(`p1_${segment}_newTaxes`);
+            } else {
+                origBase = getValueOrDefault(`p${passengerId}_${segment}_origBase`);
+                origTaxes = getValueOrDefault(`p${passengerId}_${segment}_origTaxes`);
+                prom = getValueOrDefault(`p${passengerId}_${segment}_prom`);
+                newBase = getValueOrDefault(`p${passengerId}_${segment}_newBase`);
+                newTaxes = getValueOrDefault(`p${passengerId}_${segment}_newTaxes`);
+            }
+
+            const adjustedOrigBase = origBase + prom;
+            const baseDiff = newBase - adjustedOrigBase;
+            const taxDiff = newTaxes - origTaxes;
+            const baseToCharge = Math.max(baseDiff, 0);
+            const taxToCharge = taxDiff;
+            const totalDifference = baseToCharge + taxToCharge;
+
+            return {
+                origBase: origBase,
+                origTaxes: origTaxes,
+                prom: prom,
+                adjustedOrigBase: adjustedOrigBase,
+                newBase: newBase,
+                newTaxes: newTaxes,
+                baseDiff: baseDiff,
+                taxDiff: taxDiff,
+                baseToCharge: baseToCharge,
+                taxToCharge: taxToCharge,
+                totalDifference: totalDifference
+            };
+        }
+
+        function calculatePassenger(id, changeFee) {
+            // Get all values for aller and retour
+            let aller_origBase, aller_origTaxes, aller_prom, aller_newBase, aller_newTaxes;
+            let retour_origBase, retour_origTaxes, retour_prom, retour_newBase, retour_newTaxes;
+
+            // If sameFares is enabled and not passenger 1, use passenger 1's values
+            if (sameFaresEnabled && id > 1) {
+                aller_origBase = getValueOrDefault('p1_aller_origBase');
+                aller_origTaxes = getValueOrDefault('p1_aller_origTaxes');
+                aller_prom = getValueOrDefault('p1_aller_prom');
+                aller_newBase = getValueOrDefault('p1_aller_newBase');
+                aller_newTaxes = getValueOrDefault('p1_aller_newTaxes');
+                
+                retour_origBase = getValueOrDefault('p1_retour_origBase');
+                retour_origTaxes = getValueOrDefault('p1_retour_origTaxes');
+                retour_prom = getValueOrDefault('p1_retour_prom');
+                retour_newBase = getValueOrDefault('p1_retour_newBase');
+                retour_newTaxes = getValueOrDefault('p1_retour_newTaxes');
+            } else {
+                aller_origBase = getValueOrDefault(`p${id}_aller_origBase`);
+                aller_origTaxes = getValueOrDefault(`p${id}_aller_origTaxes`);
+                aller_prom = getValueOrDefault(`p${id}_aller_prom`);
+                aller_newBase = getValueOrDefault(`p${id}_aller_newBase`);
+                aller_newTaxes = getValueOrDefault(`p${id}_aller_newTaxes`);
+                
+                retour_origBase = getValueOrDefault(`p${id}_retour_origBase`);
+                retour_origTaxes = getValueOrDefault(`p${id}_retour_origTaxes`);
+                retour_prom = getValueOrDefault(`p${id}_retour_prom`);
+                retour_newBase = getValueOrDefault(`p${id}_retour_newBase`);
+                retour_newTaxes = getValueOrDefault(`p${id}_retour_newTaxes`);
+            }
+
+            // Calculate adjusted bases with PROM
+            const aller_adjustedOrigBase = aller_origBase + aller_prom;
+            const retour_adjustedOrigBase = retour_origBase + retour_prom;
+
+            // CALCULATE ON TOTALS (ALLER + RETOUR COMBINED)
+            const totalOrigBase = aller_adjustedOrigBase + retour_adjustedOrigBase;
+            const totalOrigTaxes = aller_origTaxes + retour_origTaxes;
+            const totalNewBase = aller_newBase + retour_newBase;
+            const totalNewTaxes = aller_newTaxes + retour_newTaxes;
+
+            // Calculate differences on TOTALS
+            const totalBaseDiff = totalNewBase - totalOrigBase;
+            const totalTaxDiff = totalNewTaxes - totalOrigTaxes;
+            
+            // Apply rules on TOTALS
+            const baseToCharge = Math.max(totalBaseDiff, 0);
+            const taxToCharge = totalTaxDiff;
+
+            const totalPassenger = baseToCharge + taxToCharge + changeFee;
+
+            return {
+                id: id,
+                // Aller details (for display only)
+                aller: {
+                    origBase: aller_origBase,
+                    origTaxes: aller_origTaxes,
+                    prom: aller_prom,
+                    adjustedOrigBase: aller_adjustedOrigBase,
+                    newBase: aller_newBase,
+                    newTaxes: aller_newTaxes
+                },
+                // Retour details (for display only)
+                retour: {
+                    origBase: retour_origBase,
+                    origTaxes: retour_origTaxes,
+                    prom: retour_prom,
+                    adjustedOrigBase: retour_adjustedOrigBase,
+                    newBase: retour_newBase,
+                    newTaxes: retour_newTaxes
+                },
+                // TOTALS (used for calculation)
+                totals: {
+                    origBase: totalOrigBase,
+                    origTaxes: totalOrigTaxes,
+                    newBase: totalNewBase,
+                    newTaxes: totalNewTaxes,
+                    baseDiff: totalBaseDiff,
+                    taxDiff: totalTaxDiff,
+                    baseToCharge: baseToCharge,
+                    taxToCharge: taxToCharge,
+                    totalProm: aller_prom + retour_prom
+                },
+                changeFee: changeFee,
+                totalPassenger: totalPassenger
+            };
+        }
+
+        function calculate() {
+            const changeFee = parseFloat(document.getElementById('changeFee').value) || 0;
+            const numPassengers = parseInt(document.getElementById('numPassengers').value);
+            const passengers = [];
+
+            for (let i = 1; i <= numPassengers; i++) {
+                const passengerData = calculatePassenger(i, changeFee);
+                passengers.push(passengerData);
+            }
+
+            let result = [];
+            result.push('====================================================================');
+            result.push('CALCUL DÉTAILLÉ DE LA MODIFICATION - TOUS LES PASSAGERS');
+            result.push('====================================================================');
+            result.push('');
+
+            let grandTotal = 0;
+
+            passengers.forEach(p => {
+                result.push(`PASSAGER #${p.id}`);
+                result.push('--------------------------------------------------------------------');
+                result.push('');
+                
+                // ALLER (Information seulement)
+                result.push('✈️  VOL ALLER (Information):');
+                result.push('');
+                result.push('  Réservation Originale:');
+                result.push(`    Prix de base:                  ${formatMoney(p.aller.origBase).padStart(12)}`);
+                if (p.aller.prom !== 0) {
+                    result.push(`    PROM (promotion):              ${formatMoney(p.aller.prom).padStart(12)}`);
+                    result.push(`    Prix de base réel:             ${formatMoney(p.aller.adjustedOrigBase).padStart(12)}`);
+                }
+                result.push(`    Taxes:                         ${formatMoney(p.aller.origTaxes).padStart(12)}`);
+                result.push('');
+                
+                result.push('  Nouvelle Cotation:');
+                result.push(`    Prix de base:                  ${formatMoney(p.aller.newBase).padStart(12)}`);
+                result.push(`    Taxes:                         ${formatMoney(p.aller.newTaxes).padStart(12)}`);
+                result.push('');
+                result.push('');
+                
+                // RETOUR (Information seulement)
+                result.push('✈️  VOL RETOUR (Information):');
+                result.push('');
+                result.push('  Réservation Originale:');
+                result.push(`    Prix de base:                  ${formatMoney(p.retour.origBase).padStart(12)}`);
+                if (p.retour.prom !== 0) {
+                    result.push(`    PROM (promotion):              ${formatMoney(p.retour.prom).padStart(12)}`);
+                    result.push(`    Prix de base réel:             ${formatMoney(p.retour.adjustedOrigBase).padStart(12)}`);
+                }
+                result.push(`    Taxes:                         ${formatMoney(p.retour.origTaxes).padStart(12)}`);
+                result.push('');
+                
+                result.push('  Nouvelle Cotation:');
+                result.push(`    Prix de base:                  ${formatMoney(p.retour.newBase).padStart(12)}`);
+                result.push(`    Taxes:                         ${formatMoney(p.retour.newTaxes).padStart(12)}`);
+                result.push('');
+                result.push('');
+                
+                // CALCUL SUR LES TOTAUX (ALLER + RETOUR)
+                result.push('📊 CALCUL SUR LES TOTAUX (ALLER + RETOUR):');
+                result.push('====================================================================');
+                result.push('');
+                
+                result.push('  TOTAUX - Réservation Originale:');
+                result.push(`    Prix de base total (A+R):      ${formatMoney(p.aller.origBase + p.retour.origBase).padStart(12)}`);
+                if (p.totals.totalProm !== 0) {
+                    result.push(`    PROM total:                    ${formatMoney(p.totals.totalProm).padStart(12)}`);
+                    result.push(`    Prix de base réel total:       ${formatMoney(p.totals.origBase).padStart(12)}`);
+                }
+                result.push(`    Taxes totales (A+R):           ${formatMoney(p.totals.origTaxes).padStart(12)}`);
+                result.push(`    GRAND TOTAL ORIGINAL:          ${formatMoney(p.totals.origBase + p.totals.origTaxes).padStart(12)}`);
+                result.push('');
+                
+                result.push('  TOTAUX - Nouvelle Cotation:');
+                result.push(`    Prix de base total (A+R):      ${formatMoney(p.totals.newBase).padStart(12)}`);
+                result.push(`    Taxes totales (A+R):           ${formatMoney(p.totals.newTaxes).padStart(12)}`);
+                result.push(`    GRAND TOTAL NOUVEAU:           ${formatMoney(p.totals.newBase + p.totals.newTaxes).padStart(12)}`);
+                result.push('');
+                
+                result.push('  DIFFÉRENCES CALCULÉES SUR LES TOTAUX:');
+                result.push(`    Différence base totale:        ${formatMoney(p.totals.baseDiff).padStart(12)}`);
+                if (p.totals.baseDiff > 0) {
+                    result.push(`      → À charger (plus cher):     ${formatMoney(p.totals.baseToCharge).padStart(12)}`);
+                } else if (p.totals.baseDiff < 0) {
+                    result.push(`      → Aucun remboursement        ${formatMoney(0).padStart(12)}`);
+                } else {
+                    result.push(`      → Pas de différence          ${formatMoney(0).padStart(12)}`);
+                }
+                
+                result.push('');
+                result.push(`    Différence taxes totales:      ${formatMoney(p.totals.taxDiff).padStart(12)}`);
+                if (p.totals.taxDiff > 0) {
+                    result.push(`      → À charger (plus cher):     ${formatMoney(p.totals.taxToCharge).padStart(12)}`);
+                } else if (p.totals.taxDiff < 0) {
+                    result.push(`      → À rembourser:              ${formatMoney(p.totals.taxToCharge).padStart(12)}`);
+                } else {
+                    result.push(`      → Pas de différence          ${formatMoney(0).padStart(12)}`);
+                }
+                
+                result.push('');
+                result.push('====================================================================');
+                result.push(`  Frais de modification:           ${formatMoney(p.changeFee).padStart(12)}`);
+                result.push('');
+                result.push(`  TOTAL PASSAGER #${p.id}:               ${formatMoney(p.totalPassenger).padStart(12)}`);
+                result.push('');
+                result.push('');
+
+                grandTotal += p.totalPassenger;
+            });
+
+            result.push('====================================================================');
+            result.push(`NOMBRE DE PASSAGERS:                ${passengers.length}`);
+            result.push('====================================================================');
+            
+            if (grandTotal >= 0) {
+                result.push(`MONTANT TOTAL À CHARGER:            ${formatMoney(grandTotal).padStart(12)}`);
+            } else {
+                result.push(`MONTANT TOTAL À REMBOURSER:         ${formatMoney(Math.abs(grandTotal)).padStart(12)}`);
+            }
+            
+            result.push('====================================================================');
+
+            const resultDiv = document.getElementById('result');
+            resultDiv.textContent = result.join('\n');
+            resultDiv.style.display = 'block';
+            resultDiv.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function resetForm() {
+            document.getElementById('numPassengers').value = '1';
+            document.getElementById('changeFee').value = '0';
+            document.getElementById('sameFares').checked = false;
+            sameFaresEnabled = false;
+            document.getElementById('passengersContainer').innerHTML = '';
+            document.getElementById('passengersSection').style.display = 'none';
+            document.getElementById('result').style.display = 'none';
+            window.scrollTo(0, 0);
+        }
+    </script>
+</body>
+</html>
